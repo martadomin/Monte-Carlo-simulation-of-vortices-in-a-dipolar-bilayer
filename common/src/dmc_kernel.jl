@@ -47,13 +47,14 @@ function branching_step(weights::Vector{Float64})::Vector{Int}
 end
 
 """
-    population_control(num_walkers, num_target, avg_E_loc, Δτ) -> Float64
+    population_control(num_walkers, num_target, avg_E_loc, Δτ; α=0.1) -> Float64
 
 Updates the reference energy E_ref to push the walker population back
-toward num_target, using proportional feedback with gain α = 1.0.
+toward num_target, using proportional feedback with gain α. α = 1 removes
+the whole log-population mismatch in one step (strong feedback, larger
+population-control bias); α ≈ 0.1 is the usual choice.
 """
 function population_control(num_walkers::Int, num_target::Int,
-                             avg_E_loc::Float64, Δτ::Float64)::Float64
-    α = 1.0
+                             avg_E_loc::Float64, Δτ::Float64; α::Float64=0.1)::Float64
     return avg_E_loc - (α / Δτ) * log(num_walkers / num_target)
 end

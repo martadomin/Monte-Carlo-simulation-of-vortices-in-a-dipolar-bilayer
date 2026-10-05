@@ -3,6 +3,7 @@
 num_part = 60
 nr0_sq   = 0.5
 h        = 0.7
+L        = sqrt(num_part / nr0_sq)
 
 lA = 1.0
 lB = 1.0    # independent, per your earlier confirmation — set differently if needed
@@ -11,11 +12,14 @@ r_min       = 1e-6
 Δ_shoot     = 1e-4
 tol_shoot   = 1e-10
 
-d_vals = collect(0.0:0.05*(sqrt(num_part/nr0_sq)/4):sqrt(num_part/nr0_sq)/4)
+d_vals = collect(0.0:0.05*(L/4):L/4)
 # a single d: d_vals = [0.3]
 
 num_steps_production = 10^6
-num_steps_dmc         = 10^5
+# Every DMC run covers the same imaginary time τ_total = num_steps_ref·Δτ_DMC
+# (set in tune_delta_dmc.jl once Δτ_DMC is known): the run at Δτ = Δτ_DMC
+# takes num_steps_ref steps, smaller Δτ proportionally more.
+num_steps_ref         = 10^5
 
 quadratic = true
 num_walkers_dtau_study = 200

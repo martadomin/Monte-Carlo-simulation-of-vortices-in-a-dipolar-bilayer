@@ -28,12 +28,24 @@ function initial_conditions(r0::Float64, h::Float64, energy_b::Float64)::Vector{
     return [y1, y2]
 end
 
+"""
+    uniform_grid(r0, r_max, Δ) -> (n_steps, Δ_exact)
+
+Number of RK4 steps of size ≤ Δ from r0 to r_max, and the step that lands
+exactly on r_max. shooting_method and build_fAB both use this, so the
+shooting condition ψ'(r_max) = 0 is imposed at r_max itself (not up to one
+step past it) and build_fAB's interpolation grid is exactly its RK4 grid.
+"""
+function uniform_grid(r0::Float64, r_max::Float64, Δ::Float64)
+    n_steps = max(1, ceil(Int, (r_max - r0) / Δ))
+    return n_steps, (r_max - r0) / n_steps
+end
+
 function shooting_method(r0::Float64, h::Float64, energy_b::Float64, r_max::Float64, Δ::Float64)::Float64
+    n_steps, Δ_exact = uniform_grid(r0, r_max, Δ)
     y0 = initial_conditions(r0, h, energy_b)
-    r = r0
-    while r < r_max
-        y0 = RK4(ode_rhs, r, y0, Δ, h, energy_b)
-        r += Δ
+    for i in 0:n_steps-1
+        y0 = RK4(ode_rhs, r0 + i*Δ_exact, y0, Δ_exact, h, energy_b)
     end
     return y0[2]
 end
@@ -99,7 +111,7 @@ function build_fAB(h::Float64, R0::Float64, r_min::Float64,
     # ε_b físico: para reportar en output, usar r_max = L/2
     energy_b_phys = find_energy_b(r_min, h, L_box / 2, Δ, tol)
 
-    n_steps = round(Int, (R0 - r_min) / Δ)
+    n_steps, Δ_grid = uniform_grid(r_min, R0, Δ)
     r_grid  = Vector{Float64}(undef, n_steps + 1)
     psi     = Vector{Float64}(undef, n_steps + 1)
     dpsi    = Vector{Float64}(undef, n_steps + 1)
@@ -109,11 +121,9 @@ function build_fAB(h::Float64, R0::Float64, r_min::Float64,
     psi[1]    = y0[1]
     dpsi[1]   = y0[2]
 
-    r = r_min
     for i in 1:n_steps
-        y0          = RK4(ode_rhs, r, y0, Δ, h, energy_b)
-        r          += Δ
-        r_grid[i+1] = r
+        y0          = RK4(ode_rhs, r_grid[i], y0, Δ_grid, h, energy_b)
+        r_grid[i+1] = r_min + i*Δ_grid
         psi[i+1]    = y0[1]
         dpsi[i+1]   = y0[2]
     end
@@ -142,8 +152,9 @@ function build_fAB(h::Float64, R0::Float64, r_min::Float64,
         u_doubleprime[i] = d2psi_i / psi[i] - u_prime[i]^2
     end
 
-    # Then build interpolants from these ODE-exact grid values
-    r_range   = range(r_min, R0, length = length(r_grid))
+    # Then build interpolants from these ODE-exact grid values — r_range is
+    # exactly r_grid (same endpoints, same step), so no grid mismatch.
+    r_range   = range(r_min, R0, length = n_steps + 1)
     itp_u     = extrapolate(scale(interpolate(log.(psi), BSpline(Cubic(Natural(OnGrid())))), r_range), Flat())
     itp_up = extrapolate(scale(interpolate(u_prime, BSpline(Cubic(Flat(OnGrid())))), r_range), Flat())
     itp_upp   = extrapolate(scale(interpolate(u_doubleprime, BSpline(Cubic(Natural(OnGrid())))), r_range), Flat())

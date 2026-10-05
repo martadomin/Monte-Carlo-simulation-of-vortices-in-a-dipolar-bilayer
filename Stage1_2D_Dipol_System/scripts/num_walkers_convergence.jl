@@ -14,15 +14,18 @@ println("Using num_steps = τ_total/Δτ_chosen = $num_steps (same τ_total=$τ_
 Constants = calculate_constants(L, R_opt)
 trial = SingleLayerTrial(; R_match=R_opt, Constants=Constants)
 
-vmc_run = load_run(result_path(stage_dir, "VMC", (N=num_part, nr0sq=nr0_sq)); run=1)
+vmc_run = load_run(result_path(stage_dir, "VMC", (N=num_part, nr0sq=nr0_sq)); run=:last)
 E_ref_initial = vmc_run.result.avg_energy
 
-coords_init = init_random_config((A=num_part,), L)
+# One equilibrated, decorrelated VMC snapshot per walker, continuing from
+# the final configuration of the production VMC run.
+delta_vmc, coords_eq = tune_delta(trial, vmc_run.result.coords, L)
+walkers_init = sample_configs(trial, coords_eq, maximum(num_walkers_vals), delta_vmc, L)
 
 E_vals, E_err_vals = Float64[], Float64[]
 for num_walkers in num_walkers_vals
     println("\n--- num_walkers = $num_walkers ---")
-    result = dmc(trial, coords_init, num_walkers, num_steps, Δτ_chosen, L,
+    result = dmc(trial, walkers_init, num_walkers, num_steps, Δτ_chosen, L,
                  E_ref_initial, num_walkers; num_equil=num_equil, quadratic=quadratic)
     push!(E_vals, result.E_dmc)
     push!(E_err_vals, result.E_dmc_err)

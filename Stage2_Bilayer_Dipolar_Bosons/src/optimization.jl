@@ -14,7 +14,7 @@ function load_Rmatch(stage1_dir::String, N_half::Int, L::Float64)::Float64
         error("No saved R_match found for N=$N_half, L=$L. Run Stage1's main_VMC.jl " *
               "for this N_half/L first — Stage2 does not optimize R_match itself.")
     end
-    run = load_run(path; run=1)
+    run = load_run(path; run=:last)
     return run.result.R_opt
 end
 

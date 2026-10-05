@@ -15,12 +15,13 @@ plot_R0_sweep_diagnostic = false
 
 println("Starting simulation...")
 
-for nr0_sq in nr0_sq_vals
+for nr0_sq_val in nr0_sq_vals
+    global nr0_sq = nr0_sq_val
     global L = sqrt(num_part / nr0_sq)
     println("\n=== nr0^2 = $nr0_sq, L = $L ===")
 
-    for h in h_vals
-        global h
+    for h_val in h_vals
+        global h = h_val
         println("\n--- h = $h ---")
         @time begin
             println("\n=== Stage 1: R0 Optimization ===")

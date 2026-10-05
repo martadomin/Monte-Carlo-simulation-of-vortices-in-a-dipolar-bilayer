@@ -8,12 +8,15 @@ using Plots, LaTeXStrings
 
 τ_factors = [0.05, 0.1, 0.5, 1.0, 2.0, 5.0]
 
-vmc_run = load_run(result_path(stage_dir, "VMC", (N=num_part, nr0sq=nr0_sq)); run=1)
+vmc_run = load_run(result_path(stage_dir, "VMC", (N=num_part, nr0sq=nr0_sq)); run=:last)
 E_ref_initial = vmc_run.result.avg_energy
 
 Constants = calculate_constants(L, R_opt)
 trial = SingleLayerTrial(; R_match=R_opt, Constants=Constants)
-coords_init = init_random_config((A=num_part,), L)
+# One equilibrated, decorrelated VMC snapshot per walker, continuing from
+# the final configuration of the production VMC run.
+delta_vmc, coords_eq = tune_delta(trial, vmc_run.result.coords, L)
+walkers_init = sample_configs(trial, coords_eq, num_walkers_dtau_study, delta_vmc, L)
 
 Δτ_vals, E_vals, E_err_vals = Float64[], Float64[], Float64[]
 for factor in τ_factors
@@ -22,7 +25,7 @@ for factor in τ_factors
     num_equil_i = num_steps_i ÷ 5
 
     println("\n--- Δτ = $Δτ (factor $factor), num_steps = τ/Δτ = $num_steps_i ---")
-    result = dmc(trial, coords_init, num_walkers_dtau_study, num_steps_i, Δτ, L,
+    result = dmc(trial, walkers_init, num_walkers_dtau_study, num_steps_i, Δτ, L,
                  E_ref_initial, num_walkers_dtau_study; num_equil=num_equil_i, quadratic=quadratic)
     push!(Δτ_vals, Δτ)
     push!(E_vals, result.E_dmc)

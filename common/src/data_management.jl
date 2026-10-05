@@ -1,6 +1,6 @@
 # common/src/data_management.jl
 
-using JLD2, Dates, Plots
+using JLD2, Dates
 
 """
     result_path(stage_dir, kind, params) -> String
@@ -9,10 +9,20 @@ Builds a deterministic path under `<stage_dir>/data/results/<kind>/`,
 encoding `params` in the filename. One function, used by every stage's
 scripts, so the naming convention and folder layout live in one place
 instead of being hand-built separately in each script.
+
+Floats are written with 10 significant digits, so the same physical value
+computed two different ways (e.g. sqrt(30/0.25) vs sqrt(60/0.5)) maps to
+the same file instead of differing in the last bit. Files saved before
+this rounding existed used the full-precision repr; if only such a legacy
+file exists, its path is returned instead, so old results stay readable
+(and reruns keep appending to them).
 """
 function result_path(stage_dir::String, kind::String, params::NamedTuple)::String
-    param_str = join(["$(k)$(v)" for (k,v) in pairs(params)], "_")
-    return joinpath(stage_dir, "data", "results", kind, "$(kind)_$(param_str).jld2")
+    build(fmt) = joinpath(stage_dir, "data", "results", kind,
+                          "$(kind)_" * join(["$(k)$(fmt(v))" for (k,v) in pairs(params)], "_") * ".jld2")
+    path   = build(v -> v isa AbstractFloat ? string(round(v; sigdigits=10)) : string(v))
+    legacy = build(string)
+    return (!isfile(path) && isfile(legacy)) ? legacy : path
 end
 
 """
@@ -46,37 +56,17 @@ end
     load_run(path; run=nothing)
 
 Loads run(s) saved by save_run. With `run` omitted, returns every run in
-the file as a Vector, in order. With `run` given (an Int), returns just
-that one run's (; params, result, timestamp).
+the file as a Vector, in order. With `run` given, returns just that one
+run's (; params, result, timestamp): an Int picks that entry, `:last`
+picks the most recent one (what you want after a rerun appended to the
+file — run 1 is the oldest).
 """
-function load_run(path::String; run::Union{Int,Nothing}=nothing)
+function load_run(path::String; run::Union{Int,Symbol,Nothing}=nothing)
     jldopen(path, "r") do f
         ks = sort(collect(keys(f)); by = k -> parse(Int, replace(k, "run_" => "")))
-        return run === nothing ? [f[k] for k in ks] : f["run_$run"]
+        run === nothing && return [f[k] for k in ks]
+        run === :last   && return f[ks[end]]
+        run isa Symbol  && error("Unsupported run=$run (use an Int or :last)")
+        return f["run_$run"]
     end
-end
-
-"""
-    plot_convergence(block_sizes, sigmas_std, sigmas_drift, sigmas_laplacian,
-                      plateau_std, plateau_drift, plateau_laplacian; title="") -> Plots.Plot
-
-Plots the blocking-error curves σ(B) vs. block size for all three energy
-estimators (local/std, drift, laplacian) on one figure, each with its own
-detected-plateau marker. The three curves should broadly agree on where
-they plateau — a visible mismatch between them is worth investigating,
-since all three are estimating the same physical quantity.
-"""
-function plot_convergence(block_sizes::Vector{Int},
-                           sigmas_std::Vector{Float64}, sigmas_drift::Vector{Float64}, sigmas_laplacian::Vector{Float64},
-                           plateau_std::Int, plateau_drift::Int, plateau_laplacian::Int;
-                           title::String="")
-    p = plot(block_sizes, sigmas_std; label="std", marker=:circle, color=:blue,
-             xlabel="Block size", ylabel="σ", title=title, framestyle=:box)
-    plot!(block_sizes, sigmas_drift; label="drift", marker=:square, color=:green)
-    plot!(block_sizes, sigmas_laplacian; label="laplacian", marker=:diamond, color=:orange)
-
-    vline!([plateau_std]; label="plateau (std)", linestyle=:dash, color=:blue)
-    vline!([plateau_drift]; label="plateau (drift)", linestyle=:dash, color=:green)
-    vline!([plateau_laplacian]; label="plateau (laplacian)", linestyle=:dash, color=:orange)
-    return p
 end

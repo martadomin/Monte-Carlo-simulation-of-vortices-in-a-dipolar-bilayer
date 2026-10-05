@@ -9,7 +9,7 @@ function load_Rmatch(stage1_dir::String, N_half::Int, L::Float64)::Float64
     if !isfile(path)
         error("No saved R_match for N=$N_half, L=$L. Run Stage1's main_VMC.jl first.")
     end
-    return load_run(path; run=1).result.R_opt
+    return load_run(path; run=:last).result.R_opt
 end
 
 function load_R0(stage2_dir::String, num_part::Int, nr0_sq::Float64, h::Float64)::Float64
@@ -17,5 +17,5 @@ function load_R0(stage2_dir::String, num_part::Int, nr0_sq::Float64, h::Float64)
     if !isfile(path)
         error("No saved R0 for N=$num_part, nr0sq=$nr0_sq, h=$h. Run Stage2's main_VMC.jl first.")
     end
-    return load_run(path; run=1).result.R0_opt
+    return load_run(path; run=:last).result.R0_opt
 end

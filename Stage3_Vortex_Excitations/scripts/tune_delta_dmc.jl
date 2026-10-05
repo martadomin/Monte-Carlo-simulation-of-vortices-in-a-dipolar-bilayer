@@ -24,6 +24,9 @@ delta_opt, Δτ_DMC, acceptance = tune_delta_dmc(trial, coords, L)
 println("Optimal delta = $delta_opt  (acceptance = $(round(acceptance*100, digits=2))%)")
 println("For the DMC run: Δτ = δ²/(2D) = $Δτ_DMC")
 
+τ_total = num_steps_ref * Δτ_DMC
+println("Fixed imaginary time for every DMC run: τ_total = $τ_total")
+
 path = result_path(stage_dir, "tune_delta_dmc", (N=num_part, nr0sq=nr0_sq, h=h, lA=lA, lB=lB, d=d))
-save_run(path, (; num_part, nr0_sq, h, lA, lB, d, L, R_match, R0), (; delta_opt, Δτ_DMC, acceptance))
+save_run(path, (; num_part, nr0_sq, h, lA, lB, d, L, R_match, R0), (; delta_opt, Δτ_DMC, acceptance, τ_total))
 println("Saved to: ", path)

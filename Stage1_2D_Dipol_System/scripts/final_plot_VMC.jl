@@ -11,7 +11,7 @@ plot_convergence_analysis = false   # set true to also show the blocking-σ(B) c
 E_vmc, error_E_vmc = Float64[], Float64[]
 for nr0_sq in nr0_sq_vals
     p_result = result_path(stage_dir, "VMC", (N=num_part, nr0sq=nr0_sq))
-    loaded_run = load_run(p_result; run=1)
+    loaded_run = load_run(p_result; run=:last)
     push!(E_vmc, loaded_run.result.avg_energy / (num_part * nr0_sq^(3/2)))
     push!(error_E_vmc, loaded_run.result.sigma / (num_part * nr0_sq^(3/2)))
 end
@@ -37,7 +37,7 @@ display(p)
 
 if plot_convergence_analysis
     for nr0_sq in nr0_sq_vals
-        run = load_run(result_path(stage_dir, "VMC", (N=num_part, nr0sq=nr0_sq)); run=1)
+        run = load_run(result_path(stage_dir, "VMC", (N=num_part, nr0sq=nr0_sq)); run=:last)
         r = run.result
         p_conv = plot_convergence(r.block_sizes, r.sigmas, r.sigmas_drift, r.sigmas_laplacian,
                                    r.plateau_std, r.plateau_drift, r.plateau_laplacian;

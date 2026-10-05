@@ -9,7 +9,7 @@ using Plots, LaTeXStrings
 E_dmc, error_E_dmc = Float64[], Float64[]
 for nr0_sq in nr0_sq_vals
     path = result_path(stage_dir, "DMC", (N=num_part, nr0sq=nr0_sq))
-    run = load_run(path; run=1)
+    run = load_run(path; run=:last)
     push!(E_dmc, run.result.E_extrapolated / (num_part * nr0_sq^(3/2)))
     push!(error_E_dmc, run.result.E_extrapolated_err / (num_part * nr0_sq^(3/2)))
 end

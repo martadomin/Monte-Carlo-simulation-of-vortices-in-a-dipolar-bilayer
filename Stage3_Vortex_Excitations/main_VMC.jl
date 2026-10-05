@@ -11,8 +11,8 @@ include(joinpath(@__DIR__, "config.jl"))
 
 println("Starting vortex offset sweep (VMC)...")
 
-for d in d_vals
-    global d
+for d_val in d_vals
+    global d = d_val
     @time include(joinpath(@__DIR__, "scripts", "run_vmc.jl"))
 end
 

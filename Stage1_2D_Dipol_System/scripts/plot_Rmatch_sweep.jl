@@ -8,7 +8,7 @@
 
 using Plots, LaTeXStrings
 
-run = load_run(result_path(stage_dir, "Rmatch_optimum", (N=num_part, L=L)); run=1)
+run = load_run(result_path(stage_dir, "Rmatch_optimum", (N=num_part, L=L)); run=:last)
 coarse, fine = run.result.results_coarse, run.result.results_fine
 
 # plot_Rmatch_sweep.jl — add right after loading, before plotting

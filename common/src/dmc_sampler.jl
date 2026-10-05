@@ -1,4 +1,4 @@
-# common/src/dmc.jl
+# common/src/dmc_sampler.jl
 #
 # Generic DMC driver for any TrialWavefunction/species count. Dispatches
 # on `trial` for energy_estimators, init_observables, record_observables!
@@ -15,6 +15,17 @@ using Statistics, Base.Threads, ProgressMeter, Plots
 Diffusion Monte Carlo for any TrialWavefunction. Supports linear and
 quadratic (2nd-order) DMC via `quadratic`.
 
+`coords_init` is either one configuration (every walker starts as a copy
+of it) or a Vector of configurations — e.g. VMC snapshots from
+`sample_configs` — handed out to the walkers in order (cycling if there
+are fewer configurations than walkers). Starting from decorrelated,
+equilibrated VMC samples is strongly preferred.
+
+`pop_gain` is the population-control feedback strength κ in
+E_ref = ⟨E_L⟩ - (κ/Δτ)·log(N_walkers/N_target). κ = 1 would correct the
+whole population mismatch every step, which adds population-control bias;
+a weaker κ ≈ 0.1 lets the population fluctuate around the target instead.
+
 # Density / g(r) accumulation (mixed estimator)
 Observables are accumulated from the POST-BRANCHING walker population,
 once per step past equilibration: after `branching_step`, a walker that
@@ -22,17 +33,20 @@ produced k copies literally appears k times in `walkers`, so looping once
 over every entry already carries the correct branching weight.
 
 # Returns
-NamedTuple with fields: E_dmc, E_dmc_err, E_history, observables (stage-
-defined — see init_observables/record_observables!).
+NamedTuple with fields: E_dmc, E_dmc_err (blocking error), E_dmc_block
+(block size used for it), E_history, E_plot, observables (stage-defined —
+see init_observables/record_observables!).
 """
-function dmc(trial::TrialWavefunction, coords_init::NamedTuple,
+function dmc(trial::TrialWavefunction, coords_init::Union{NamedTuple, AbstractVector},
              num_walkers::Int, num_steps::Int, Δτ::Float64, L::Float64,
              E_ref_initial::Float64, num_target::Int;
              num_equil::Int = num_steps ÷ 5, quadratic::Bool = false,
-             plot_energy::Bool = false, num_bins::Int = 100)
+             plot_energy::Bool = false, num_bins::Int = 100, pop_gain::Float64 = 0.1)
 
     D = 0.5
-    walkers   = [copy_coords(coords_init) for _ in 1:num_walkers]
+    walkers   = coords_init isa NamedTuple ?
+                [copy_coords(coords_init) for _ in 1:num_walkers] :
+                [copy_coords(coords_init[mod1(i, length(coords_init))]) for i in 1:num_walkers]
     weights   = ones(Float64, num_walkers)
     E_ref     = E_ref_initial
     E_history = Float64[]
@@ -121,7 +135,7 @@ function dmc(trial::TrialWavefunction, coords_init::NamedTuple,
         weights = ones(Float64, length(walkers))
 
         avg_E_post = mean(E_loc_old)
-        E_ref = population_control(length(walkers), num_target, avg_E_post, Δτ)
+        E_ref = population_control(length(walkers), num_target, avg_E_post, Δτ; α=pop_gain)
 
         if step > num_equil
             for w in walkers
@@ -151,6 +165,9 @@ function dmc(trial::TrialWavefunction, coords_init::NamedTuple,
     isempty(E_history) && error("DMC failed: all walkers died before equilibration.")
     @assert n_obs_samples > 0 "No observable samples accumulated (num_equil >= num_steps?)."
 
-    return (; E_dmc = mean(E_history), E_dmc_err = std(E_history)/sqrt(length(E_history)),
-            E_history, E_plot, observables = obs)
+    # E_history is strongly correlated step to step — std/√n would badly
+    # underestimate the error, so use a blocking analysis instead.
+    E_dmc, E_dmc_err, E_dmc_block = blocked_mean_error(E_history)
+
+    return (; E_dmc, E_dmc_err, E_dmc_block, E_history, E_plot, observables = obs)
 end

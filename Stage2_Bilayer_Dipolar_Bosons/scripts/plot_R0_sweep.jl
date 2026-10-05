@@ -7,7 +7,7 @@
 
 using Plots, LaTeXStrings
 
-run = load_run(result_path(stage_dir, "R0_optimum", (N=num_part, nr0sq=nr0_sq, h=h)); run=1)
+run = load_run(result_path(stage_dir, "R0_optimum", (N=num_part, nr0sq=nr0_sq, h=h)); run=:last)
 r = run.result.fine   # coarse sweep also available via run.result.coarse
 
 p = plot(r.R0_vals, r.energies; yerror=r.errors, label="std", marker=:circle, color=:blue,

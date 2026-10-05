@@ -12,7 +12,7 @@ d_vmc, E_vmc, err_vmc = Float64[], Float64[], Float64[]
 for d in d_vals
     path = result_path(stage_dir, "VMC_vortex", (N=num_part, nr0sq=nr0_sq, h=h, lA=lA, lB=lB, d=d))
     isfile(path) || continue
-    r = load_run(path; run=1).result
+    r = load_run(path; run=:last).result
     push!(d_vmc, d/(L/2)); push!(E_vmc, r.avg_energy/num_part); push!(err_vmc, r.sigma/num_part)
 end
 
@@ -20,7 +20,7 @@ d_dmc, E_dmc, err_dmc = Float64[], Float64[], Float64[]
 for d in d_vals
     path = result_path(stage_dir, "DMC_vortex", (N=num_part, nr0sq=nr0_sq, h=h, lA=lA, lB=lB, d=d))
     isfile(path) || continue
-    r = load_run(path; run=1).result
+    r = load_run(path; run=:last).result
     push!(d_dmc, d/(L/2)); push!(E_dmc, r.E_extrapolated/num_part); push!(err_dmc, r.E_extrapolated_err/num_part)
 end
 

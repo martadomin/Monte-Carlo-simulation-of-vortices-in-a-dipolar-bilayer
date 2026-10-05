@@ -31,8 +31,9 @@ result = metropolis(trial, (A=N_half, B=N_half), num_steps_production, delta, L;
                      coords_init=coords, final_energy_plot=false,
                      plot_every=10^3, progress=true, num_bins=100)
 
-block_sizes = [10,20,30,40,50,100,150,200,300,400,500,600,700,800,900,
-               1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000]
+block_sizes = filter(b -> length(result.energies) ÷ b >= 2,
+                     [10,20,30,40,50,100,150,200,300,400,500,600,700,800,900,
+                      1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000])
 sigmas, sigmas_drift, sigmas_laplacian = Float64[], Float64[], Float64[]
 for B in block_sizes
     _, s  = blocking_statistics(result.energies, B)

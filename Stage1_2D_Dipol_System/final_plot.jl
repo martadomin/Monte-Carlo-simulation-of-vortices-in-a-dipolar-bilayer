@@ -12,11 +12,11 @@ using Plots, LaTeXStrings
 E_vmc, error_E_vmc = Float64[], Float64[]
 E_dmc, error_E_dmc = Float64[], Float64[]
 for nr0_sq in nr0_sq_vals
-    vmc_run = load_run(result_path(stage_dir, "VMC", (N=num_part, nr0sq=nr0_sq)); run=1)
+    vmc_run = load_run(result_path(stage_dir, "VMC", (N=num_part, nr0sq=nr0_sq)); run=:last)
     push!(E_vmc, vmc_run.result.avg_energy / (num_part * nr0_sq^(3/2)))
     push!(error_E_vmc, vmc_run.result.sigma / (num_part * nr0_sq^(3/2)))
 
-    dmc_run = load_run(result_path(stage_dir, "DMC", (N=num_part, nr0sq=nr0_sq)); run=1)
+    dmc_run = load_run(result_path(stage_dir, "DMC", (N=num_part, nr0sq=nr0_sq)); run=:last)
     push!(E_dmc, dmc_run.result.E_extrapolated / (num_part * nr0_sq^(3/2)))
     push!(error_E_dmc, dmc_run.result.E_extrapolated_err / (num_part * nr0_sq^(3/2)))
 end

@@ -19,3 +19,4 @@ stage1_dir = joinpath(@__DIR__, "..", "Stage1_2D_Dipol_System")
 
 plot_R0_sweep_diagnostic  = false
 plot_dmc_trace_diagnostic = false
+plot_vmc_convergence_diagnostic = false

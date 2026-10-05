@@ -1,4 +1,4 @@
-using LinearAlgebra
+using LinearAlgebra, Statistics
 
 """
 Detects the plateau in a blocking analysis.
@@ -45,6 +45,30 @@ function blocking_statistics(data::Vector{Float64}, block_size::Int)
     average = mean(block_means)
     error_average = std(block_means) / sqrt(num_blocks)
     return average, error_average
+end
+
+"""
+    blocked_mean_error(data; min_blocks=20) -> (mean, error, block_size)
+
+Mean of a correlated time series with its blocking error: σ(B) is computed
+over a doubling ladder of block sizes (keeping at least `min_blocks`
+blocks) and the error is read off at the detected plateau. Falls back to
+the largest block size tried when no plateau is found — the conservative
+choice, since σ(B) grows with B until correlations are captured.
+"""
+function blocked_mean_error(data::Vector{Float64}; min_blocks::Int=20)
+    block_sizes = Int[]
+    B = 1
+    while length(data) ÷ B >= min_blocks
+        push!(block_sizes, B)
+        B *= 2
+    end
+    isempty(block_sizes) && return mean(data), NaN, 0
+
+    sigmas = [blocking_statistics(data, B)[2] for B in block_sizes]
+    B_plateau = detect_plateau(block_sizes, sigmas; window_size=3, rtol=0.1)
+    _, err = blocking_statistics(data, B_plateau)
+    return mean(data), err, B_plateau
 end
 
 """

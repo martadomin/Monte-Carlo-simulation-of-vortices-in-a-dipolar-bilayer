@@ -11,10 +11,6 @@ include(joinpath(@__DIR__, "config.jl"))
 # results, rather than recomputing.
 
 quadratic = false
-τ_total = 7.5   # fixed total imaginary time — dtau_convergence.jl and
-                 # num_walkers_convergence.jl both derive their step counts
-                 # from τ_total/Δτ, so every DMC run in this pipeline covers
-                 # the same physical duration
 
 num_walkers_dtau_study = 100
 num_walkers_vals = [20, 30, 40, 50, 75, 150, 200, 300, 400]
@@ -32,7 +28,7 @@ for nr0_sq_val in nr0_sq_vals
     if !isfile(rmatch_path)
         error("No saved R_match for N=$num_part, L=$L. Run main_VMC.jl first.")
     end
-    global R_opt = load_run(rmatch_path; run=1).result.R_opt
+    global R_opt = load_run(rmatch_path; run=:last).result.R_opt
 
     dmc_path = result_path(stage_dir, "DMC", (N=num_part, nr0sq=nr0_sq))
 

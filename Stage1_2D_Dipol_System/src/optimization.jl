@@ -20,7 +20,7 @@ function sweep_Rmatch(L::Float64, num_part::Int, R_match_vals::Vector{Float64}, 
                              plot_every=10^2, progress=true, num_bins=100)
 
         # instead of a fixed list, filter to what's actually valid for num_steps:
-        block_sizes = filter(b -> num_steps ÷ b >= 2, [10,20,30,40,50,100,150,200,300,400,500,600,700,800,900,
+        block_sizes = filter(b -> length(result.energies) ÷ b >= 2, [10,20,30,40,50,100,150,200,300,400,500,600,700,800,900,
                                                         1000,1100,1200,1500,1600,1700,1800,1900,2000])
         sigmas, sigmas_drift, sigmas_laplacian = Float64[], Float64[], Float64[]
         for B in block_sizes
@@ -91,42 +91,4 @@ function optimize_Rmatch(L::Float64, num_part::Int, num_steps_coarse::Int,
         (; results_coarse, results_fine, R_opt_rough, R_opt, E_opt_total),
         overwrite=true)
     return R_opt
-end
-
-"""
-    tune_delta_dmc(trial, coords, L; D=0.5, target_ratio=0.5,
-                    num_sweep_steps=10^4, max_iters=20) -> (delta_opt, Δτ_DMC, acceptance)
-
-Tunes the Metropolis step size for ALL-PARTICLE moves (move_all=true),
-matching DMC's diffusion step where every particle moves simultaneously —
-deliberately distinct from tune_delta, which calibrates single-particle
-moves for standard VMC. Adjusts `delta` multiplicatively toward
-`target_ratio` acceptance, same style as tune_delta, rather than sweeping
-a fixed hardcoded list — so it adapts automatically across different
-densities/box sizes instead of needing a hand-tuned range per nr0_sq.
-
-Converts the tuned step size to a DMC time step via δ = √(DΔτ) → Δτ = δ²/D.
-"""
-function tune_delta_dmc(trial::TrialWavefunction, coords::NamedTuple, L::Float64;
-                         D::Float64=0.5, target_ratio::Float64=0.5,
-                         num_sweep_steps::Int=10^4, max_iters::Int=20)
-
-    delta = 0.1 * L
-    acceptance = 0.0
-
-    for iter in 1:max_iters
-        result = metropolis(trial, (; (species => length(coords[species].x) for species in species_names(coords))...),
-                             num_sweep_steps, delta, L;
-                             coords_init=coords, progress=false, move_all=true)
-        acceptance = result.acceptance_ratio
-        println("Iter $iter: δ = $(round(delta, sigdigits=4)) → acceptance = $(round(acceptance*100, digits=2))%")
-
-        abs(acceptance - target_ratio) < 0.02 && break
-        delta *= (acceptance + 1e-2) / target_ratio
-        delta = clamp(delta, 1e-6, L/2)
-    end
-
-    delta_opt = delta
-    Δτ_DMC = delta_opt^2 / (2 * D)
-    return delta_opt, Δτ_DMC, acceptance
 end

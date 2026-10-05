@@ -11,8 +11,8 @@ include(joinpath(@__DIR__, "config.jl"))
 
 println("Starting vortex offset sweep (DMC)...")
 
-for d in d_vals
-    global d
+for d_val in d_vals
+    global d = d_val
     @time begin
         println("\n--- Step 1: Tune delta for DMC, d=$d ---")
         include(joinpath(@__DIR__, "scripts", "tune_delta_dmc.jl"))

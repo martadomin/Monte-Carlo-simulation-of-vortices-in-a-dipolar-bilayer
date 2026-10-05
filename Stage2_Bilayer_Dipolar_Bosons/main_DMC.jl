@@ -12,19 +12,23 @@ include(joinpath(@__DIR__, "config.jl"))
 # saved VMC results, and R_match from Stage1's, rather than recomputing.
 
 quadratic = true
-num_steps_dmc = 10^5
+# Every DMC run covers the same imaginary time τ_total = num_steps_ref·Δτ_DMC
+# (set in tune_delta_dmc.jl once Δτ_DMC is known): the run at Δτ = Δτ_DMC
+# takes num_steps_ref steps, smaller Δτ proportionally more.
+num_steps_ref = 10^5
 
 num_walkers_dtau_study = 200
 num_walkers_vals = [20, 30, 40, 50, 75, 150, 200, 300, 400]
 
 println("Starting DMC simulations...")
 
-for nr0_sq in nr0_sq_vals
+for nr0_sq_val in nr0_sq_vals
+    global nr0_sq = nr0_sq_val
     global L = sqrt(num_part / nr0_sq)
     println("\n=== nr0^2 = $nr0_sq, L = $L ===")
 
-    for h in h_vals
-        global h
+    for h_val in h_vals
+        global h = h_val
         println("\n--- h = $h ---")
         @time begin
             println("\n--- Step 1: Tune delta for DMC ---")

@@ -6,8 +6,8 @@
 
 using Plots
 
-vmc_run = load_run(result_path(stage_dir, "VMC_vortex", (N=num_part, nr0sq=nr0_sq, h=h, lA=lA, lB=lB, d=d)); run=1)
-dmc_run = load_run(result_path(stage_dir, "DMC_vortex", (N=num_part, nr0sq=nr0_sq, h=h, lA=lA, lB=lB, d=d)); run=1)
+vmc_run = load_run(result_path(stage_dir, "VMC_vortex", (N=num_part, nr0sq=nr0_sq, h=h, lA=lA, lB=lB, d=d)); run=:last)
+dmc_run = load_run(result_path(stage_dir, "DMC_vortex", (N=num_part, nr0sq=nr0_sq, h=h, lA=lA, lB=lB, d=d)); run=:last)
 obs_vmc, obs_dmc = vmc_run.result.observables, dmc_run.result.observables
 N_half = num_part ÷ 2
 
@@ -21,12 +21,13 @@ normalize_gr!(obs_vmc.gBB_r, N_half, L, obs_vmc.n_samples); normalize_gr!(obs_vm
 normalize_gr!(obs_dmc.gAA_r, N_half, L, obs_dmc.n_samples)
 normalize_gr!(obs_dmc.gBB_r, N_half, L, obs_dmc.n_samples); normalize_gr!(obs_dmc.gAB_r, N_half, L, obs_dmc.n_samples)
 
-# Extrapolated (ratio form, for positivity) — density and g(r)
-n_A_extrap = extrapolated_estimator_ratio(obs_dmc.n_xy_A, obs_vmc.n_xy_A)
-n_B_extrap = extrapolated_estimator_ratio(obs_dmc.n_xy_B, obs_vmc.n_xy_B)
-gAA_extrap = extrapolated_estimator_ratio(obs_dmc.gAA_r, obs_vmc.gAA_r)
-gBB_extrap = extrapolated_estimator_ratio(obs_dmc.gBB_r, obs_vmc.gBB_r)
-gAB_extrap = extrapolated_estimator_ratio(obs_dmc.gAB_r, obs_vmc.gAB_r)
+# Extrapolated (ratio form O_DMC²/O_VMC, for positivity) — density and g(r).
+# extrapolate_mixed takes (O_VMC, O_DMC) and returns (linear, ratio).
+n_A_extrap = extrapolate_mixed(obs_vmc.n_xy_A, obs_dmc.n_xy_A)[2]
+n_B_extrap = extrapolate_mixed(obs_vmc.n_xy_B, obs_dmc.n_xy_B)[2]
+gAA_extrap = extrapolate_mixed(obs_vmc.gAA_r, obs_dmc.gAA_r)[2]
+gBB_extrap = extrapolate_mixed(obs_vmc.gBB_r, obs_dmc.gBB_r)[2]
+gAB_extrap = extrapolate_mixed(obs_vmc.gAB_r, obs_dmc.gAB_r)[2]
 
 p_nA = plot_density_map(n_A_extrap, xy_bins; title="n_A extrapolated, d=$(round(d,digits=4))")
 p_nB = plot_density_map(n_B_extrap, xy_bins; title="n_B extrapolated, d=$(round(d,digits=4))")

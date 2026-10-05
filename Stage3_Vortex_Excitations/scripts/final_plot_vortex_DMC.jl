@@ -11,7 +11,7 @@ for d in d_vals
         @warn "No saved DMC_vortex result for d=$d — skipping"
         continue
     end
-    r = load_run(path; run=1).result
+    r = load_run(path; run=:last).result
     push!(d_found, d / (L/2)); push!(E_vals, r.E_extrapolated / num_part); push!(err_vals, r.E_extrapolated_err / num_part)
 end
 
