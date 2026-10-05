@@ -43,6 +43,7 @@ for num_walkers in num_walkers_vals
     if plot_dmc_trace_diagnostic
         p_trace = plot_dmc_trace(result, num_equil; title="num_walkers=$(num_walkers), N=$(num_part), nr0²=$(nr0_sq), h=$(h)")
         display(p_trace)
+        mkpath(joinpath(stage_dir, "data", "plots"))
         savefig(p_trace, joinpath(stage_dir, "data", "plots", "dmc_trace_N$(num_part)_nr0sq$(nr0_sq)_h$(h)_nw$(num_walkers).pdf"))
     end
 
@@ -61,6 +62,7 @@ plot!(x_range, fitted_fn.(x_range); label="weighted fit", linestyle=:dash)
 scatter!([0.0], [intercept]; yerror=[intercept_err], label="extrapolated (1/N→0)", marker=:star5, markersize=10, color=:red)
 mkpath(joinpath(stage_dir, "data", "plots"))
 display(p)
+mkpath(joinpath(stage_dir, "data", "plots"))
 savefig(p, joinpath(stage_dir, "data", "plots", "num_walkers_convergence_N$(num_part)_nr0sq$(nr0_sq)_h$(h).pdf"))
 
 # Final result for this (nr0_sq, h) — this IS the production DMC answer.

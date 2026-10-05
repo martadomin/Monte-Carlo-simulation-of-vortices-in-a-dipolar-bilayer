@@ -96,3 +96,16 @@ function u_AA_second(r::Float64, R_match::Float64, L::Float64,
     end
 end
 
+"""
+    tail_energy(num_part) -> Float64
+
+Finite-size tail correction for the single-layer 2D dipolar Bose gas.
+Single-layer analog of the bilayer tail_energy in
+jastrow_interlayer.jl — no h dependence, no AB cross-term. In units of
+E/N/(nr0²)^{3/2}, as Stage1 normalizes its energies; multiply by
+(nr0²)^{3/2} to add it to a plain E/N (Stage2 does this for its
+single-layer reference). Lives in common because Stage2 needs it too.
+"""
+function tail_energy(num_part::Int)::Float64
+    return 2π / sqrt(num_part)
+end

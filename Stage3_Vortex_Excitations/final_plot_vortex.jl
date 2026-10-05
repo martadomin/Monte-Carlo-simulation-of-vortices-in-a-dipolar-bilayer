@@ -31,5 +31,6 @@ scatter!(d_dmc, E_dmc; yerror=err_dmc, marker=:diamond, label="DMC", color=:dark
 
 mkpath(joinpath(stage_dir, "data", "plots"))
 display(p)
+mkpath(joinpath(stage_dir, "data", "plots"))
 savefig(p, joinpath(stage_dir, "data", "plots", "vortex_energy_vs_d_combined_N$(num_part)_nr0sq$(nr0_sq)_h$(h).pdf"))
 println("Saved combined vortex offset plot")

@@ -118,14 +118,3 @@ function record_observables!(::SingleLayerTrial, obs::SingleLayerObservables, co
     accumulate_gr!(obs.gr, coords.A.x, coords.A.y, L)
     obs.n_samples += 1
 end
-
-"""
-    tail_energy(num_part) -> Float64
-
-Finite-size tail correction for the single-layer 2D dipolar Bose gas.
-Single-layer analog of the bilayer tail_energy in
-common/src/jastrow_interlayer.jl — no h dependence, no AB cross-term.
-"""
-function tail_energy(num_part::Int)::Float64
-    return 2π / sqrt(num_part)
-end

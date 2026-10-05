@@ -52,6 +52,7 @@ for num_walkers in num_walkers_vals
         
         mkpath(joinpath(stage_dir, "data", "plots"))
         display(p_trace)
+        mkpath(joinpath(stage_dir, "data", "plots"))
         savefig(p_trace, joinpath(stage_dir, "data", "plots",
                 "dmc_trace_N$(num_part)_nr0sq$(nr0_sq)_h$(h)_d$(round(d,digits=4))_nw$(num_walkers).pdf"))
     end
@@ -72,6 +73,7 @@ plot!(x_range, fitted_fn.(x_range); label="weighted fit", linestyle=:dash)
 scatter!([0.0], [intercept]; yerror=[intercept_err], label="extrapolated (1/N→0)", marker=:star5, markersize=10, color=:red)
 mkpath(joinpath(stage_dir, "data", "plots"))
 display(p)
+mkpath(joinpath(stage_dir, "data", "plots"))
 savefig(p, joinpath(stage_dir, "data", "plots", "num_walkers_convergence_N$(num_part)_nr0sq$(nr0_sq)_h$(h)_d$(round(d,digits=4)).pdf"))
 
 final_path = result_path(stage_dir, "DMC_vortex", (N=num_part, nr0sq=nr0_sq, h=h, lA=lA, lB=lB, d=d))

@@ -18,5 +18,6 @@ plot!(r.R0_vals, r.energies_lap; yerror=r.errors_lap, label="laplacian", marker=
 vline!([run.result.R0_opt]; label="R0_opt", linestyle=:dash, color=:red)
 
 display(p)
+mkpath(joinpath(stage_dir, "data", "plots"))
 savefig(p, joinpath(stage_dir, "data", "plots", "R0_sweep_N$(num_part)_nr0sq$(nr0_sq)_h$(h).pdf"))
 println("Saved R0 sweep plot")

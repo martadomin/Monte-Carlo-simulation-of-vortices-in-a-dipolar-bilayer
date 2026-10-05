@@ -22,5 +22,6 @@ p = plot(d_found, E_vals; yerror=err_vals, marker=:circle, linewidth=1.5, label=
 
 mkpath(joinpath(stage_dir, "data", "plots"))
 display(p)
+mkpath(joinpath(stage_dir, "data", "plots"))
 savefig(p, joinpath(stage_dir, "data", "plots", "vortex_energy_vs_d_VMC_N$(num_part)_nr0sq$(nr0_sq)_h$(h).pdf"))
 println("Saved VMC vortex offset plot")

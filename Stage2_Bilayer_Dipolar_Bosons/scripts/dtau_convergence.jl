@@ -68,4 +68,5 @@ plot!(dtau_range, fitted_fn.(dtau_range); label="fit ($(quadratic ? "quadratic" 
 scatter!([0.0], [intercept]; yerror=[intercept_err], label="extrapolated (Δτ→0)", marker=:star5, markersize=10, color=:red)
 vline!([Δτ_chosen]; label="Δτ_chosen", linestyle=:dot, color=:black)
 display(p)
+mkpath(joinpath(stage_dir, "data", "plots"))
 savefig(p, joinpath(stage_dir, "data", "plots", "dtau_convergence_N$(num_part)_nr0sq$(nr0_sq)_h$(h).pdf"))

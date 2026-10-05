@@ -44,6 +44,7 @@ if plot_convergence_analysis
                                    title="Convergence, nr0²=$nr0_sq")
         mkpath(joinpath(stage_dir, "data", "plots"))
         display(p_conv)
+        mkpath(joinpath(stage_dir, "data", "plots"))
         savefig(p_conv, joinpath(stage_dir, "data", "plots", "convergence_N$(num_part)_nr0sq$(nr0_sq).pdf"))
     end
 end
