@@ -1,0 +1,14 @@
+# Phase A — Stage I VMC: N = 50, 100 at all densities; N = 200 at 64 and 256 (most critical);
+# N = 32, 64 at n = 0.5 are the single-layer inputs for Stage II (N = 64, 128).
+N=50 n=32
+N=100 n=32 sk_M=30
+N=50 n=64
+N=100 n=64
+N=50 n=128
+N=100 n=128
+N=50 n=256
+N=100 n=256 sk_M=30
+N=200 n=64
+N=200 n=256
+N=32 n=0.5
+N=64 n=0.5

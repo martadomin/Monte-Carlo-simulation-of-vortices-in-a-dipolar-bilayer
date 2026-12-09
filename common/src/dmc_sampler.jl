@@ -13,7 +13,7 @@ using Statistics, Base.Threads, ProgressMeter, Plots
         E_ref_initial, num_target; kwargs...) -> NamedTuple
 
 Diffusion Monte Carlo for any TrialWavefunction. Supports linear and
-quadratic (2nd-order) DMC via `quadratic`.
+quadratic (3nd-order) DMC via `quadratic`.
 
 `coords_init` is either one configuration (every walker starts as a copy
 of it) or a Vector of configurations — e.g. VMC snapshots from
@@ -34,14 +34,17 @@ over every entry already carries the correct branching weight.
 
 # Returns
 NamedTuple with fields: E_dmc, E_dmc_err (blocking error), E_dmc_block
-(block size used for it), E_history, E_plot, observables (stage-defined —
-see init_observables/record_observables!).
+(block size used for it), E_history, E_plot, Nw_history and E_ref_history
+(walker count and E_ref at every step, equilibration included — for the
+population-stability check), observables (stage-defined — see
+init_observables/record_observables!; sampled every `obs_every` steps).
 """
 function dmc(trial::TrialWavefunction, coords_init::Union{NamedTuple, AbstractVector},
              num_walkers::Int, num_steps::Int, Δτ::Float64, L::Float64,
              E_ref_initial::Float64, num_target::Int;
              num_equil::Int = num_steps ÷ 5, quadratic::Bool = false,
-             plot_energy::Bool = false, num_bins::Int = 100, pop_gain::Float64 = 0.1)
+             plot_energy::Bool = false, num_bins::Int = 100, pop_gain::Float64 = 0.1,
+             obs_every::Int = 1)
 
     D = 0.5
     walkers   = coords_init isa NamedTuple ?
@@ -51,6 +54,8 @@ function dmc(trial::TrialWavefunction, coords_init::Union{NamedTuple, AbstractVe
     E_ref     = E_ref_initial
     E_history = Float64[]
     E_plot    = Float64[]
+    Nw_history    = Int[]       # post-branching walker count, every step (incl. equilibration)
+    E_ref_history = Float64[]   # reference energy after population control, every step
     obs       = init_observables(trial, num_bins)
     n_obs_samples = 0
 
@@ -136,12 +141,18 @@ function dmc(trial::TrialWavefunction, coords_init::Union{NamedTuple, AbstractVe
 
         avg_E_post = mean(E_loc_old)
         E_ref = population_control(length(walkers), num_target, avg_E_post, Δτ; α=pop_gain)
+        push!(Nw_history, length(walkers))
+        push!(E_ref_history, E_ref)
 
         if step > num_equil
-            for w in walkers
-                record_observables!(trial, obs, w, L)
+            # Observables cost O(N²) per walker and run serially, so they can
+            # be sampled every `obs_every` steps; the energy is kept every step.
+            if (step - num_equil) % obs_every == 0
+                for w in walkers
+                    record_observables!(trial, obs, w, L)
+                end
+                n_obs_samples += length(walkers)
             end
-            n_obs_samples += length(walkers)
             push!(E_history, avg_E_post)
         end
         push!(E_plot, avg_E)
@@ -169,5 +180,6 @@ function dmc(trial::TrialWavefunction, coords_init::Union{NamedTuple, AbstractVe
     # underestimate the error, so use a blocking analysis instead.
     E_dmc, E_dmc_err, E_dmc_block = blocked_mean_error(E_history)
 
-    return (; E_dmc, E_dmc_err, E_dmc_block, E_history, E_plot, observables = obs)
+    return (; E_dmc, E_dmc_err, E_dmc_block, E_history, E_plot, Nw_history, E_ref_history,
+              observables = obs)
 end
