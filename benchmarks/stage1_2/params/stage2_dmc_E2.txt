@@ -1,0 +1,12 @@
+# Phase E2/E3 — fill FACTOR (from E1), STEPS/EQUIL (= 1e5/FACTOR, 2e4/FACTOR) and DTAU
+# (absolute Δτ used at N=64, h=0.4). h = 0.2 and 0.4 at FACTOR are reused from E1.
+N=64 n=1 h=0.3 dtau_factor=FACTOR Nw=200 steps=STEPS equil=EQUIL
+N=64 n=1 h=0.35 dtau_factor=FACTOR Nw=200 steps=STEPS equil=EQUIL
+N=64 n=1 h=0.5 dtau_factor=FACTOR Nw=200 steps=STEPS equil=EQUIL
+N=64 n=1 h=0.7 dtau_factor=FACTOR Nw=200 steps=STEPS equil=EQUIL
+N=64 n=1 h=1.0 dtau_factor=FACTOR Nw=200 steps=STEPS equil=EQUIL
+# walker check at the hardest point
+N=64 n=1 h=0.2 dtau_factor=FACTOR Nw=100 steps=STEPS equil=EQUIL
+N=64 n=1 h=0.2 dtau_factor=FACTOR Nw=400 steps=STEPS equil=EQUIL
+# E3 finite-size check, same absolute Δτ as N=64
+N=128 n=1 h=0.4 dtau=DTAU Nw=200 steps=STEPS equil=EQUIL

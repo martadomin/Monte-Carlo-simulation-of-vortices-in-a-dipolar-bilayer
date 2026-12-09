@@ -1,0 +1,4 @@
+# Phase R — old runs used Δτ = 1.6e-5 at n=64, i.e. κ = Δτ·n ≈ 1e-3.
+# Also gives τ_int at the low-density end (n=32).
+N=30 n=32 kappa=1e-3 Nw=200 steps=1e5 equil=2e4
+N=30 n=64 kappa=1e-3 Nw=200 steps=1e5 equil=2e4

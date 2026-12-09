@@ -1,0 +1,12 @@
+# Phase C — Stage I production. Fill KAPPA (from B1); steps may be raised per density
+# after the τ_int measured in R/B (need ≥ 50 independent blocks).
+N=50 n=32 kappa=KAPPA Nw=200 steps=100000 equil=20000
+N=100 n=32 kappa=KAPPA Nw=200 steps=100000 equil=20000 sk_M=30
+N=50 n=64 kappa=KAPPA Nw=200 steps=100000 equil=20000
+N=100 n=64 kappa=KAPPA Nw=200 steps=100000 equil=20000
+N=50 n=128 kappa=KAPPA Nw=200 steps=100000 equil=20000
+N=100 n=128 kappa=KAPPA Nw=200 steps=100000 equil=20000
+N=50 n=256 kappa=KAPPA Nw=200 steps=100000 equil=20000
+N=100 n=256 kappa=KAPPA Nw=200 steps=100000 equil=20000 sk_M=30
+N=200 n=64 kappa=KAPPA Nw=200 steps=100000 equil=20000
+N=200 n=256 kappa=KAPPA Nw=200 steps=100000 equil=20000

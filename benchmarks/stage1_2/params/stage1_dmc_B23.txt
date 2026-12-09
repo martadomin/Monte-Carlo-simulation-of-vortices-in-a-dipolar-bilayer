@@ -1,0 +1,6 @@
+# Phase B2/B3 — fill KAPPA (chosen in B1) and KAPPA_HALF before submitting.
+# B3: Δτ check at the densest point (κ_chosen/2; the κ_chosen run is the C production point).
+N=100 n=256 kappa=KAPPA_HALF Nw=200 steps=200000 equil=40000 tag=dtcheck
+# B2: walker check at the hardest point (Nw = 200 is the C production point).
+N=100 n=256 kappa=KAPPA Nw=100 steps=100000 equil=20000
+N=100 n=256 kappa=KAPPA Nw=400 steps=100000 equil=20000

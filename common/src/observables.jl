@@ -83,6 +83,63 @@ function normalize_gr!(gr_histogram::Vector{Float64}, num_part::Int,
 end
 
 """
+    sk_shells(M) -> (vecs, shell)
+
+Reciprocal-lattice vectors (m, n) of the periodic box, k = (2π/L)(m, n),
+with 0 < |(m,n)| ≤ M, keeping one of each ±k pair (S(k) = S(-k)).
+`shell[i]` = round(Int, |(m,n)|) groups vectors of similar |k| into shells
+1..M, so shell s sits at k ≈ 2πs/L. Built once, passed to accumulate_sk!.
+"""
+function sk_shells(M::Int)
+    vecs  = Tuple{Int,Int}[]
+    shell = Int[]
+    for m in 0:M, n in -M:M
+        (m == 0 && n <= 0) && continue
+        s = round(Int, sqrt(m^2 + n^2))
+        (s < 1 || s > M) && continue
+        push!(vecs, (m, n)); push!(shell, s)
+    end
+    return vecs, shell
+end
+
+"""
+    accumulate_sk!(sk, sk_count, vecs, shell, x, y, L)
+
+In-place accumulation of the static structure factor
+S(k) = |Σ_j exp(i k·r_j)|² / N for one configuration, summed over every
+vector in `vecs` (from sk_shells) into its shell. Divide sk by sk_count
+after sampling to get the shell average. exp(i 2π m x/L) for all m is
+built by repeated multiplication, so the cost is O(N·M²) multiplications
+and only 2N complex exponentials.
+"""
+function accumulate_sk!(sk::Vector{Float64}, sk_count::Vector{Int},
+                        vecs::Vector{Tuple{Int,Int}}, shell::Vector{Int},
+                        x::Vector{Float64}, y::Vector{Float64}, L::Float64)
+    N = length(x)
+    M = length(sk)
+    ex = Matrix{ComplexF64}(undef, M + 1, N)        # ex[m+1, j] = e^{i 2π m x_j / L}, m = 0..M
+    ey = Matrix{ComplexF64}(undef, 2M + 1, N)       # ey[n+M+1, j] = e^{i 2π n y_j / L}, n = -M..M
+    @inbounds for j in 1:N
+        zx = cis(2π * x[j] / L); zy = cis(2π * y[j] / L)
+        ex[1, j] = 1.0; ey[M+1, j] = 1.0
+        for m in 1:M
+            ex[m+1, j]   = ex[m, j] * zx
+            ey[M+1+m, j] = ey[M+m, j] * zy
+            ey[M+1-m, j] = conj(ey[M+1+m, j])
+        end
+    end
+    @inbounds for (v, (m, n)) in enumerate(vecs)
+        ρ = zero(ComplexF64)
+        for j in 1:N
+            ρ += ex[m+1, j] * ey[n+M+1, j]
+        end
+        sk[shell[v]]       += abs2(ρ) / N
+        sk_count[shell[v]] += 1
+    end
+    return nothing
+end
+
+"""
     accumulate_density!(n_xy, x_coord, y_coord, L)
 
 In-place accumulation of the real-space 2D density n(x,y) for a single

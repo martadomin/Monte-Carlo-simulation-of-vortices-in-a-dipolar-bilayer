@@ -1,0 +1,9 @@
+# Phase D — Stage II VMC, total n r0² = 1 (0.5 per layer). Needs Stage I N=32/64 at n=0.5.
+N=64 n=1 h=0.2
+N=64 n=1 h=0.3
+N=64 n=1 h=0.35
+N=64 n=1 h=0.4
+N=64 n=1 h=0.5
+N=64 n=1 h=0.7
+N=64 n=1 h=1.0
+N=128 n=1 h=0.4

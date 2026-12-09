@@ -1,0 +1,5 @@
+# Phase B1 — Δτ study at n=64, N=100, fixed projection time (τ = 1e5 × 1e-3/64).
+# Quadratic DMC → extrapolate in Δτ²; choose the largest κ consistent with Δτ→0.
+N=100 n=64 kappa=1e-3 Nw=200 steps=100000 equil=20000
+N=100 n=64 kappa=2e-3 Nw=200 steps=50000 equil=10000
+N=100 n=64 kappa=4e-3 Nw=200 steps=25000 equil=5000

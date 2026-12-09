@@ -1,0 +1,5 @@
+# Phase R — reproducibility vs ~/Monte_Carlo_simulation_of_vortices_in_a_dipolar_layer_old (N=30)
+# and the Stage I input for the Stage II check (N=30 at n/2 = 0.5).
+N=30 n=32
+N=30 n=64
+N=30 n=0.5

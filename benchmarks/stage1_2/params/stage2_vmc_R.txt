@@ -1,0 +1,2 @@
+# Phase R — old Stage II run N=60, total n r0² = 1.0, h = 0.4
+N=60 n=1 h=0.4
