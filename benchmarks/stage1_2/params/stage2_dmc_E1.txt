@@ -1,0 +1,7 @@
+# Phase E1 — Δτ study at h = 0.2 (tightest dimers) and 0.4, fixed projection time.
+N=64 n=1 h=0.2 dtau_factor=0.25 Nw=200 steps=400000 equil=80000
+N=64 n=1 h=0.2 dtau_factor=0.5 Nw=200 steps=200000 equil=40000
+N=64 n=1 h=0.2 dtau_factor=1 Nw=200 steps=100000 equil=20000
+N=64 n=1 h=0.4 dtau_factor=0.25 Nw=200 steps=400000 equil=80000
+N=64 n=1 h=0.4 dtau_factor=0.5 Nw=200 steps=200000 equil=40000
+N=64 n=1 h=0.4 dtau_factor=1 Nw=200 steps=100000 equil=20000

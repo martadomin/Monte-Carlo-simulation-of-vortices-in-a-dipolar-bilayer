@@ -3,9 +3,10 @@
 struct SingleLayerTrial <: TrialWavefunction
     R_match::Float64
     Constants::Tuple{Float64,Float64,Float64}
+    sk_M::Int      # S(k) up to |k| = 2π·sk_M/L; 0 = don't measure S(k)
 
-    function SingleLayerTrial(; R_match, Constants)
-        new(R_match, Constants)
+    function SingleLayerTrial(; R_match, Constants, sk_M::Int=0)
+        new(R_match, Constants, sk_M)
     end
 end
 
@@ -108,13 +109,22 @@ mutable struct SingleLayerObservables
     n_xy::Matrix{Float64}
     gr::Vector{Float64}
     n_samples::Int
+    sk::Vector{Float64}             # shell sums of S(k); divide by sk_count (empty if sk_M = 0)
+    sk_count::Vector{Int}
+    sk_vecs::Vector{Tuple{Int,Int}}
+    sk_shell::Vector{Int}
 end
 
-init_observables(::SingleLayerTrial, num_bins::Int) =
-    SingleLayerObservables(zeros(num_bins, num_bins), zeros(num_bins), 0)
+function init_observables(trial::SingleLayerTrial, num_bins::Int)
+    vecs, shell = trial.sk_M > 0 ? sk_shells(trial.sk_M) : (Tuple{Int,Int}[], Int[])
+    return SingleLayerObservables(zeros(num_bins, num_bins), zeros(num_bins), 0,
+                                  zeros(trial.sk_M), zeros(Int, trial.sk_M), vecs, shell)
+end
 
-function record_observables!(::SingleLayerTrial, obs::SingleLayerObservables, coords::NamedTuple, L::Float64)
+function record_observables!(trial::SingleLayerTrial, obs::SingleLayerObservables, coords::NamedTuple, L::Float64)
     accumulate_density!(obs.n_xy, coords.A.x, coords.A.y, L)
     accumulate_gr!(obs.gr, coords.A.x, coords.A.y, L)
+    trial.sk_M > 0 && accumulate_sk!(obs.sk, obs.sk_count, obs.sk_vecs, obs.sk_shell,
+                                     coords.A.x, coords.A.y, L)
     obs.n_samples += 1
 end
