@@ -1,0 +1,12 @@
+# Phase C (local) — Stage I DMC production at κ = 4e-3 (B1: κ = 1, 2, 4e-3 agree within 1σ at n=64).
+# 3e4 steps: B1 at κ=4e-3 had τ_int ≈ 10 steps → ~1500 independent samples.
+N=50 n=32 kappa=4e-3 Nw=200 steps=3e4 equil=6e3
+N=100 n=32 kappa=4e-3 Nw=200 steps=3e4 equil=6e3 sk_M=30
+N=50 n=64 kappa=4e-3 Nw=200 steps=3e4 equil=6e3
+N=50 n=128 kappa=4e-3 Nw=200 steps=3e4 equil=6e3
+N=100 n=128 kappa=4e-3 Nw=200 steps=3e4 equil=6e3
+N=50 n=256 kappa=4e-3 Nw=200 steps=3e4 equil=6e3
+N=100 n=256 kappa=4e-3 Nw=200 steps=3e4 equil=6e3 sk_M=30
+N=200 n=64 kappa=4e-3 Nw=200 steps=3e4 equil=6e3
+N=200 n=256 kappa=4e-3 Nw=200 steps=3e4 equil=6e3
+# N=100 n=64 at κ=4e-3 is the B1 run (runs/stage1/DMC_N100_n64_k0.004_Nw200).

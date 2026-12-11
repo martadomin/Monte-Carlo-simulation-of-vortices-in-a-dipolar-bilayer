@@ -1,0 +1,12 @@
+# Phase E2/E3 (local) — Stage II DMC production, N=64, n=1, h >= 0.3, Δτ factor 1
+# (E1 at h=0.4: factors 1, 0.5, 0.25, 0.125 agree within ~2σ). tag=prod keeps these
+# separate from the shorter E1 runs at the same settings.
+# h = 0.3, 0.35 (near h_c, atomic guiding function, VMC far above DMC): longer runs and equilibration.
+N=64 n=1 h=0.3 dtau_factor=1 Nw=200 steps=2e5 equil=5e4 tag=prod
+N=64 n=1 h=0.35 dtau_factor=1 Nw=200 steps=2e5 equil=5e4 tag=prod
+N=64 n=1 h=0.4 dtau_factor=1 Nw=200 steps=1e5 equil=2e4 tag=prod
+N=64 n=1 h=0.5 dtau_factor=1 Nw=200 steps=1e5 equil=2e4 tag=prod
+N=64 n=1 h=0.7 dtau_factor=1 Nw=200 steps=1e5 equil=2e4 tag=prod
+N=64 n=1 h=1.0 dtau_factor=1 Nw=200 steps=1e5 equil=2e4 tag=prod
+# E3 — finite-size check at h=0.4, N=128, same absolute Δτ as N=64 (Δτ_tuned of VMC_N64_n1_h0.4).
+N=128 n=1 h=0.4 dtau=1.7368223575342354e-3 Nw=200 steps=1e5 equil=2e4 tag=prod

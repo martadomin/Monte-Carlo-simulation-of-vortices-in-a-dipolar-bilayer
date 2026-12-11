@@ -169,8 +169,8 @@ function vmc_production(trial, counts::NamedTuple, L::Float64, steps::Int, equil
     coords = init_random_config(counts, L)
     delta, coords = tune_delta(trial, coords, L; target_ratio=0.5, num_tune_steps=10^4, block_size=100)
     println("Tuned VMC step δ = $delta"); flush(stdout)
-    eq = metropolis(trial, counts, equil, delta, L; coords_init=coords, progress=false, num_bins=100)
-    result = metropolis(trial, counts, steps, delta, L; coords_init=eq.coords, progress=false, num_bins=100)
+    eq = metropolis(trial, counts, equil, delta, L; coords_init=coords, progress=true, num_bins=100)
+    result = metropolis(trial, counts, steps, delta, L; coords_init=eq.coords, progress=true, num_bins=100)
     st = (local_ = block_analysis(result.energies),
           drift   = block_analysis(result.energies_drift),
           lap     = block_analysis(result.energies_laplacian))
