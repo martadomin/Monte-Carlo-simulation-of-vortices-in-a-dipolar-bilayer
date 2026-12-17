@@ -31,7 +31,7 @@ using Printf, Statistics, Plots
 gr()
 
 const HERE = @__DIR__
-const RUNS = length(ARGS) >= 1 ? abspath(ARGS[1]) : joinpath(HERE, "runs")
+const RUNS = length(ARGS) >= 1 ? abspath(ARGS[1]) : get(ENV, "BENCH_RUNS", joinpath(HERE, "runs"))
 const OUT  = joinpath(RUNS, "analysis")
 const REFFILE = joinpath(HERE, "ref", "macia2014_fig1.csv")
 mkpath(OUT)
