@@ -1,12 +1,14 @@
 """
     stage_data_root(stage_dir) -> String
 
-Folder holding a stage's results and plots: `\$VORTEX_DATA/<stage>/` when
-that environment variable is set, otherwise `<stage_dir>/data/` in the repo.
+Folder holding a stage's results and plots: `\$VORTEX_DATA/<stage>/` when that variable is set 
+and the folder is a `Stage*` folder, otherwise `<stage_dir>/data/` (so benchmark runs keep 
+their files in their run folder).
 """
-stage_data_root(stage_dir::AbstractString) =
-    haskey(ENV, "VORTEX_DATA") ? joinpath(ENV["VORTEX_DATA"], last(splitpath(normpath(stage_dir)))) :
-                                 joinpath(stage_dir, "data")
+function stage_data_root(stage_dir::AbstractString)
+    name = last(splitpath(normpath(abspath(stage_dir))))
+    (haskey(ENV, "VORTEX_DATA") && startswith(name, "Stage")) ? joinpath(ENV["VORTEX_DATA"], name) : joinpath(stage_dir, "data")
+end
 
 """
     plots_dir(stage_dir) -> String

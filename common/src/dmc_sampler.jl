@@ -13,7 +13,7 @@ using Statistics, Base.Threads, ProgressMeter, Plots
         E_ref_initial, num_target; kwargs...) -> NamedTuple
 
 Diffusion Monte Carlo for any TrialWavefunction. Supports linear and
-quadratic (3nd-order) DMC via `quadratic`.
+quadratic (2nd-order) DMC via `quadratic`.
 
 `coords_init` is either one configuration (every walker starts as a copy
 of it) or a Vector of configurations — e.g. VMC snapshots from

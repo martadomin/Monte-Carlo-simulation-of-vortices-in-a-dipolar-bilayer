@@ -1,4 +1,4 @@
-# Stage1_2D_Dipol_System/scripts/final_plot.jl
+# Stage1_2D_Dipol_System/final_plot.jl
 #
 # Standalone — run directly, does not need main_VMC.jl/main_DMC.jl to have
 # run in the same session. Requires both VMC and DMC pipelines to have

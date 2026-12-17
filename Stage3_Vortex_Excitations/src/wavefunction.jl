@@ -1,12 +1,12 @@
 # Stage3_Vortex_Excitations/src/wavefunction.jl
 
-struct VortexBilayerTrial <: TrialWavefunction
+struct VortexBilayerTrial{TU,TUP,TUPP} <: TrialWavefunction
     R_match::Float64
     Constants::Tuple{Float64,Float64,Float64}
     R0::Float64
-    itp_u
-    itp_up
-    itp_upp
+    itp_u::TU
+    itp_up::TUP
+    itp_upp::TUPP
     h::Float64
     lA::Float64
     lB::Float64
@@ -17,8 +17,8 @@ struct VortexBilayerTrial <: TrialWavefunction
 
     function VortexBilayerTrial(; R_match, Constants, R0, itp_u, itp_up, itp_upp,
                                    h, lA, lB, x_vortex_A, y_vortex_A, x_vortex_B, y_vortex_B)
-        new(R_match, Constants, R0, itp_u, itp_up, itp_upp,
-            h, lA, lB, x_vortex_A, y_vortex_A, x_vortex_B, y_vortex_B)
+                new{typeof(itp_u),typeof(itp_up),typeof(itp_upp)}(R_match, Constants, R0, itp_u, itp_up, itp_upp,
+                                                                   h, lA, lB, x_vortex_A, y_vortex_A, x_vortex_B, y_vortex_B)
     end
 end
 
