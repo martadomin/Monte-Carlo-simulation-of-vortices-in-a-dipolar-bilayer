@@ -5,8 +5,9 @@ using JLD2, Dates
 """
     result_path(stage_dir, kind, params) -> String
 
-Builds a deterministic path under `<stage_dir>/data/results/<kind>/`,
-encoding `params` in the filename. One function, used by every stage's
+Builds a deterministic path under `<stage_dir>/data/results/<kind>/`
+(or `\$VORTEX_DATA/<stage>/data/results/<kind>/` when that environment
+variable is set), encoding `params` in the filename. One function, used by every stage's
 scripts, so the naming convention and folder layout live in one place
 instead of being hand-built separately in each script.
 
