@@ -35,11 +35,11 @@ StageN_*/
   final_*.jl         standalone plots combining saved VMC and DMC results
   src/               the stage's trial wavefunction (+ helpers)
   scripts/           steps included by main_*.jl — not meant to run alone
-  data/              plots, and results (.jld2) unless VORTEX_DATA is set — not tracked
+  data/              results (.jld2) and plots, only if VORTEX_DATA is not set — not tracked
 
 benchmarks/stage1_2/ Stage I/II benchmark drivers (local + SLURM), analysis.jl, paper_figures.jl
 
-  data/              results (.jld2) and plots, only if VORTEX_DATA is not set — not tracked
+data/                link to the synced data folder (see "Where the data lives") — not tracked
 ```
 
 Every trial wavefunction implements the interface in
