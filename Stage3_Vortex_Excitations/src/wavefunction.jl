@@ -22,7 +22,7 @@ struct VortexBilayerTrial{TU,TUP,TUPP} <: TrialWavefunction
     end
 end
 
-# ── Vortex one-body phase term — Stage3-only, no Bessels dependency ──
+# ──────── Vortex core amplitude |Ψ| ~ r^|l| (one-body Jastrow) ────────
 
 function u_vortex(r::Float64, l::Float64, L::Float64)::Float64
     r = max(r, 1e-8)
