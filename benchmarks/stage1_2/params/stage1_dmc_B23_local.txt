@@ -1,0 +1,6 @@
+# Phase B2/B3 (local) — checks at the densest point, n=256, N=100.
+# B3: κ/2 (same projection time as the C run at κ=4e-3).
+N=100 n=256 kappa=2e-3 Nw=200 steps=6e4 equil=1.2e4 tag=dtcheck
+# B2: walker number (Nw=200 is the C production run).
+N=100 n=256 kappa=4e-3 Nw=100 steps=3e4 equil=6e3
+N=100 n=256 kappa=4e-3 Nw=400 steps=3e4 equil=6e3

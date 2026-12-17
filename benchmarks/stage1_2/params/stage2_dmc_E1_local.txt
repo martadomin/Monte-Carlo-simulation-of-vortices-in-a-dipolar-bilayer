@@ -1,0 +1,11 @@
+# Phase E1 (local) — Stage II Δτ study at h=0.2 (tightest dimers) and h=0.4, N=64, n=1.
+# Factor × Δτ_tuned (all-particle moves at 50%). Phase R hinted at a bias at factor 1 for h=0.4.
+# Steps rise as Δτ falls because τ_int in steps grows (R: ~280 steps at Δτ≈1.8e-4).
+N=64 n=1 h=0.2 dtau_factor=1 Nw=200 steps=3e4 equil=6e3
+N=64 n=1 h=0.2 dtau_factor=0.5 Nw=200 steps=3e4 equil=6e3
+N=64 n=1 h=0.2 dtau_factor=0.25 Nw=200 steps=4e4 equil=8e3
+N=64 n=1 h=0.2 dtau_factor=0.125 Nw=200 steps=6e4 equil=1.2e4
+N=64 n=1 h=0.4 dtau_factor=1 Nw=200 steps=3e4 equil=6e3
+N=64 n=1 h=0.4 dtau_factor=0.5 Nw=200 steps=3e4 equil=6e3
+N=64 n=1 h=0.4 dtau_factor=0.25 Nw=200 steps=4e4 equil=8e3
+N=64 n=1 h=0.4 dtau_factor=0.125 Nw=200 steps=6e4 equil=1.2e4

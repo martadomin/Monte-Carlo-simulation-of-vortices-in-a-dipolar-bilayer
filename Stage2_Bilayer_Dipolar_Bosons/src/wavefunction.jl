@@ -1,16 +1,20 @@
 # Stage2_Bilayer_Dipolar_Bosons/src/wavefunction.jl
 
-struct BilayerTrial <: TrialWavefunction
+# The interpolant types are parameters so that u_AB calls in the inner
+# loops are statically dispatched; untyped fields made every call a
+# dynamic dispatch with a heap allocation, and the GC pressure stopped
+# DMC from scaling with threads.
+struct BilayerTrial{TU,TUP,TUPP} <: TrialWavefunction
     R_match::Float64
     Constants::Tuple{Float64,Float64,Float64}
     R0::Float64
-    itp_u
-    itp_up
-    itp_upp
+    itp_u::TU
+    itp_up::TUP
+    itp_upp::TUPP
     h::Float64
 
     function BilayerTrial(; R_match, Constants, R0, itp_u, itp_up, itp_upp, h)
-        new(R_match, Constants, R0, itp_u, itp_up, itp_upp, h)
+        new{typeof(itp_u),typeof(itp_up),typeof(itp_upp)}(R_match, Constants, R0, itp_u, itp_up, itp_upp, h)
     end
 end
 

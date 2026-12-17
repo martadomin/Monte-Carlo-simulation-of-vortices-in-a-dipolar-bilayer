@@ -1,0 +1,4 @@
+# Phase R (local) — exact old settings for N=30: Nw=400, Δτ = 4.9e-5 (n=32) and 1.6e-5 (n=64),
+# i.e. κ = Δτ·n. Old results: E_tot = 28412.77 ± 0.57 (n=32), 75607.04 ± 1.13 (n=64).
+N=30 n=32 kappa=1.568e-3 Nw=400 steps=1e5 equil=2e4
+N=30 n=64 kappa=1.024e-3 Nw=400 steps=1e5 equil=2e4

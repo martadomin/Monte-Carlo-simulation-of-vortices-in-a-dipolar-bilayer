@@ -18,7 +18,9 @@ file exists, its path is returned instead, so old results stay readable
 (and reruns keep appending to them).
 """
 function result_path(stage_dir::String, kind::String, params::NamedTuple)::String
-    build(fmt) = joinpath(stage_dir, "data", "results", kind,
+    root = haskey(ENV, "VORTEX_DATA") ? joinpath(ENV["VORTEX_DATA"], last(splitpath(normpath(stage_dir))), "data") :
+                                        joinpath(stage_dir, "data")
+    build(fmt) = joinpath(root, "results", kind,
                           "$(kind)_" * join(["$(k)$(fmt(v))" for (k,v) in pairs(params)], "_") * ".jld2")
     path   = build(v -> v isa AbstractFloat ? string(round(v; sigdigits=10)) : string(v))
     legacy = build(string)

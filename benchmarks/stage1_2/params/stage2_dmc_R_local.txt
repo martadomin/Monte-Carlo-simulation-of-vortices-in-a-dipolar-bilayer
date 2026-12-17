@@ -1,0 +1,3 @@
+# Phase R (local) — exact old settings: N=60, n=1, h=0.4, Nw=500, Δτ=1.7637e-4.
+# Old result: E_tot = 100.1355 ± 0.1500 (E/N = 1.6689 ± 0.0025).
+N=60 n=1 h=0.4 dtau=1.7637322737620121e-4 Nw=500 steps=1e5 equil=2e4
