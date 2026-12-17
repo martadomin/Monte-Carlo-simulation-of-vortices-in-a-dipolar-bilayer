@@ -35,7 +35,11 @@ StageN_*/
   final_*.jl         standalone plots combining saved VMC and DMC results
   src/               the stage's trial wavefunction (+ helpers)
   scripts/           steps included by main_*.jl — not meant to run alone
-  data/              results (.jld2) and plots — generated, not tracked
+  data/              plots, and results (.jld2) unless VORTEX_DATA is set — not tracked
+
+benchmarks/stage1_2/ Stage I/II benchmark drivers (local + SLURM), analysis.jl, paper_figures.jl
+
+data/              link to the synced data folder (see "Where the data lives") — not tracked
 ```
 
 Every trial wavefunction implements the interface in
@@ -94,3 +98,16 @@ For example, Stage 2 at `num_part = 60, nr0_sq = 0.5` needs Stage 1 run at
 the most recent run. File names encode the parameters (floats to 10
 significant digits), so a run with different parameters never overwrites
 another.
+
+## Where the data lives
+
+Results are not tracked by git. By default they are written inside the repo
+(`<Stage>/data/results/`, `benchmarks/stage1_2/runs/`). If these environment variables are set, they go there instead (same subfolder structure):
+
+| Variable | Results of | Example |
+|---|---|---|
+| `VORTEX_DATA` | Stages 1–3 (`result_path`) → `$VORTEX_DATA/<Stage>/data/results/` | `E:\research-data\vortex` |
+| `BENCH_RUNS` | benchmarks (`lib.jl`, `analysis.jl`) | `$VORTEX_DATA/benchmarks/stage1_2/runs` |
+
+Plots and `run_local.sh` logs always stay inside the repo. The data folder is synced between machines with Syncthing; a link `data/` in the repo root (`New-Item -ItemType Junction -Path data -Target $env:VORTEX_DATA` on Windows,
+`ln -s "$VORTEX_DATA" data` on Linux) makes it browsable in the editor. `data/legacy_txt_pipeline/` holds `.txt` output of the pre-refactor scripts, which the current code does not read.
