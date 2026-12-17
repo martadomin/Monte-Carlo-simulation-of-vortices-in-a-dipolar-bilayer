@@ -69,7 +69,7 @@ if plot_vmc_convergence_diagnostic
                                plateau_std, plateau_drift, plateau_laplacian;
                                title="VMC convergence, N=$(num_part), nr0²=$(nr0_sq), h=$(h)")
     display(p_conv)
-    mkpath(joinpath(stage_dir, "data", "plots"))
-    savefig(p_conv, joinpath(stage_dir, "data", "plots", "vmc_convergence_N$(num_part)_nr0sq$(nr0_sq)_h$(h).pdf"))
+    mkpath(joinpath(plots_dir(stage_dir)))
+    savefig(p_conv, joinpath(plots_dir(stage_dir), "vmc_convergence_N$(num_part)_nr0sq$(nr0_sq)_h$(h).pdf"))
 end
 

@@ -25,7 +25,7 @@ common/src/        shared engine, included via CommonCore.jl
   jastrow_*.jl       intra-layer (u_AA) and inter-layer (u_AB) Jastrow factors
   shooting_method.jl dimer ODE: ε_b(h) and the f_AB interpolants
   stats.jl           blocking, plateau detection, weighted extrapolations
-  data_management.jl result_path / save_run / load_run
+  data_management.jl result_path / plots_dir / save_run / load_run
 common/tests/      tests.ipynb — unit and regression tests for common/
 
 StageN_*/
@@ -39,7 +39,7 @@ StageN_*/
 
 benchmarks/stage1_2/ Stage I/II benchmark drivers (local + SLURM), analysis.jl, paper_figures.jl
 
-data/              link to the synced data folder (see "Where the data lives") — not tracked
+  data/              results (.jld2) and plots, only if VORTEX_DATA is not set — not tracked
 ```
 
 Every trial wavefunction implements the interface in
@@ -102,12 +102,12 @@ another.
 ## Where the data lives
 
 Results are not tracked by git. By default they are written inside the repo
-(`<Stage>/data/results/`, `benchmarks/stage1_2/runs/`). If these environment variables are set, they go there instead (same subfolder structure):
+(`<Stage>/data/results/` and `<Stage>/data/plots/`, `benchmarks/stage1_2/runs/`). If these environment variables are set, they go there instead:
 
 | Variable | Results of | Example |
 |---|---|---|
-| `VORTEX_DATA` | Stages 1–3 (`result_path`) → `$VORTEX_DATA/<Stage>/data/results/` | `E:\research-data\vortex` |
+| `VORTEX_DATA` | Stages 1–3 (`result_path`) → `$VORTEX_DATA/<Stage>/results/ and plots/` | `E:\research-data\vortex` |
 | `BENCH_RUNS` | benchmarks (`lib.jl`, `analysis.jl`) | `$VORTEX_DATA/benchmarks/stage1_2/runs` |
 
-Plots and `run_local.sh` logs always stay inside the repo. The data folder is synced between machines with Syncthing; a link `data/` in the repo root (`New-Item -ItemType Junction -Path data -Target $env:VORTEX_DATA` on Windows,
+Only `run_local.sh` logs stay inside the repo. The data folder is synced between machines with Syncthing; a link `data/` in the repo root (`New-Item -ItemType Junction -Path data -Target $env:VORTEX_DATA` on Windows,
 `ln -s "$VORTEX_DATA" data` on Linux) makes it browsable in the editor. `data/legacy_txt_pipeline/` holds `.txt` output of the pre-refactor scripts, which the current code does not read.

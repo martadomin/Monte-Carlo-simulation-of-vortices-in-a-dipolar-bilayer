@@ -1,13 +1,25 @@
-# common/src/data_management.jl
+"""
+    stage_data_root(stage_dir) -> String
 
-using JLD2, Dates
+Folder holding a stage's results and plots: `\$VORTEX_DATA/<stage>/` when
+that environment variable is set, otherwise `<stage_dir>/data/` in the repo.
+"""
+stage_data_root(stage_dir::AbstractString) =
+    haskey(ENV, "VORTEX_DATA") ? joinpath(ENV["VORTEX_DATA"], last(splitpath(normpath(stage_dir)))) :
+                                 joinpath(stage_dir, "data")
+
+"""
+    plots_dir(stage_dir) -> String
+
+Folder for a stage's figures, next to its results.
+"""
+plots_dir(stage_dir::AbstractString) = joinpath(stage_data_root(stage_dir), "plots")
 
 """
     result_path(stage_dir, kind, params) -> String
 
-Builds a deterministic path under `<stage_dir>/data/results/<kind>/`
-(or `\$VORTEX_DATA/<stage>/data/results/<kind>/` when that environment
-variable is set), encoding `params` in the filename. One function, used by every stage's
+Builds a deterministic path under `stage_data_root(stage_dir)/results/<kind>/`,
+encoding `params` in the filename. One function, used by every stage's
 scripts, so the naming convention and folder layout live in one place
 instead of being hand-built separately in each script.
 
@@ -19,8 +31,7 @@ file exists, its path is returned instead, so old results stay readable
 (and reruns keep appending to them).
 """
 function result_path(stage_dir::String, kind::String, params::NamedTuple)::String
-    root = haskey(ENV, "VORTEX_DATA") ? joinpath(ENV["VORTEX_DATA"], last(splitpath(normpath(stage_dir))), "data") :
-                                        joinpath(stage_dir, "data")
+    root = stage_data_root(stage_dir)
     build(fmt) = joinpath(root, "results", kind,
                           "$(kind)_" * join(["$(k)$(fmt(v))" for (k,v) in pairs(params)], "_") * ".jld2")
     path   = build(v -> v isa AbstractFloat ? string(round(v; sigdigits=10)) : string(v))

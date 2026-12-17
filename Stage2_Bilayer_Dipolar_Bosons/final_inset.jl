@@ -31,7 +31,7 @@ hline!(p, [0.0]; color=:black, linestyle=:dash, label="")
 isfinite(E_single) && hline!(p, [E_single]; color=:red, linestyle=:dash,
                               label=L"nr_0^2=%$(nr0_sq/2)\ \mathrm{(single\ layer)}")
 
-mkpath(joinpath(stage_dir, "data", "plots"))
-savefig(p, joinpath(stage_dir, "data", "plots", "Inset_combined_N$(num_part)_nr0sq$(nr0_sq).pdf"))
+mkpath(joinpath(plots_dir(stage_dir)))
+savefig(p, joinpath(plots_dir(stage_dir), "Inset_combined_N$(num_part)_nr0sq$(nr0_sq).pdf"))
 display(p)
 println("Saved combined inset plot")

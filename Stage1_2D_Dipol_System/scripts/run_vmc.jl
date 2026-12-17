@@ -56,10 +56,10 @@ else
         p_conv = plot_convergence(block_sizes, sigmas, sigmas_drift, sigmas_laplacian,
                                    plateau_std, plateau_drift, plateau_laplacian;
                                    title="VMC convergence, N=$(num_part), nr0²=$(nr0_sq)")
-        mkpath(joinpath(stage_dir, "data", "plots"))
+        mkpath(joinpath(plots_dir(stage_dir)))
         display(p_conv)
-        mkpath(joinpath(stage_dir, "data", "plots"))
-        savefig(p_conv, joinpath(stage_dir, "data", "plots", "vmc_convergence_N$(num_part)_nr0sq$(nr0_sq).pdf"))
+        mkpath(joinpath(plots_dir(stage_dir)))
+        savefig(p_conv, joinpath(plots_dir(stage_dir), "vmc_convergence_N$(num_part)_nr0sq$(nr0_sq).pdf"))
     end
 
     save_run(path, (; num_part, nr0_sq, L, R_opt=R_opt, num_steps_production),

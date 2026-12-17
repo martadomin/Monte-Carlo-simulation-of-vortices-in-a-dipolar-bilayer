@@ -48,8 +48,8 @@ for factor in τ_factors
         p_trace = plot_dmc_trace(result, num_equil_i;
                                   title="Δτ=$(round(Δτ,digits=6)), N=$(num_part), nr0²=$(nr0_sq), h=$(h), d=$(round(d,digits=4))")
         display(p_trace)
-        mkpath(joinpath(stage_dir, "data", "plots"))
-        savefig(p_trace, joinpath(stage_dir, "data", "plots",
+        mkpath(joinpath(plots_dir(stage_dir)))
+        savefig(p_trace, joinpath(plots_dir(stage_dir),
                 "dmc_trace_N$(num_part)_nr0sq$(nr0_sq)_h$(h)_d$(round(d,digits=4))_dtau$(round(Δτ,digits=6)).pdf"))
     end
 
@@ -72,7 +72,7 @@ p = scatter(Δτ_vals, E_vals; yerror=E_err_vals, xlabel=L"\Delta\tau", ylabel=L
 plot!(dtau_range, fitted_fn.(dtau_range); label="fit ($(quadratic ? "quadratic" : "linear"))", linestyle=:dash)
 scatter!([0.0], [intercept]; yerror=[intercept_err], label="extrapolated (Δτ→0)", marker=:star5, markersize=10, color=:red)
 vline!([Δτ_chosen]; label="Δτ_chosen", linestyle=:dot, color=:black)
-mkpath(joinpath(stage_dir, "data", "plots"))
+mkpath(joinpath(plots_dir(stage_dir)))
 display(p)
-mkpath(joinpath(stage_dir, "data", "plots"))
-savefig(p, joinpath(stage_dir, "data", "plots", "dtau_convergence_N$(num_part)_nr0sq$(nr0_sq)_h$(h)_d$(round(d,digits=4)).pdf"))
+mkpath(joinpath(plots_dir(stage_dir)))
+savefig(p, joinpath(plots_dir(stage_dir), "dtau_convergence_N$(num_part)_nr0sq$(nr0_sq)_h$(h)_d$(round(d,digits=4)).pdf"))
