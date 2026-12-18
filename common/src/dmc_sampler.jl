@@ -26,6 +26,11 @@ E_ref = ⟨E_L⟩ - (κ/Δτ)·log(N_walkers/N_target). κ = 1 would correct the
 whole population mismatch every step, which adds population-control bias;
 a weaker κ ≈ 0.1 lets the population fluctuate around the target instead.
 
+`drift_cap = true` (linear DMC only) caps the drift with `limit_drift`.
+Needed when the drift diverges (vortex core). It is not available for
+quadratic DMC: the cap changes the move at O(Δτ²), which would spoil its
+second order.
+
 # Density / g(r) accumulation (mixed estimator)
 Observables are accumulated from the POST-BRANCHING walker population,
 once per step past equilibration: after `branching_step`, a walker that
@@ -44,7 +49,9 @@ function dmc(trial::TrialWavefunction, coords_init::Union{NamedTuple, AbstractVe
              E_ref_initial::Float64, num_target::Int;
              num_equil::Int = num_steps ÷ 5, quadratic::Bool = false,
              plot_energy::Bool = false, num_bins::Int = 100, pop_gain::Float64 = 0.1,
-             obs_every::Int = 1)
+             obs_every::Int = 1, drift_cap::Bool = false)
+
+    drift_cap && quadratic && error("drift_cap is only implemented for linear DMC (quadratic=false).")
 
     D = 0.5
     walkers   = coords_init isa NamedTuple ?
@@ -107,7 +114,7 @@ function dmc(trial::TrialWavefunction, coords_init::Union{NamedTuple, AbstractVe
                 est_final = energy_estimators(trial, new_walkers[i], L)
             else
                 diffused = diffusion_step(walkers[i], L, D, Δτ)
-                new_walkers[i] = map(diffused, drift_old[i]) do c, d
+                new_walkers[i] = map(diffused, drift_cap ? limit_drift(drift_old[i], Δτ) : drift_old[i]) do c, d
                     (x = wrap_position.(c.x .+ d.x .* Δτ, L),
                      y = wrap_position.(c.y .+ d.y .* Δτ, L))
                 end

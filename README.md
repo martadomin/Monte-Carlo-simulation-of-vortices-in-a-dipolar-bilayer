@@ -70,6 +70,7 @@ so run them in this order:
 | Stage2 `main_DMC.jl` | Stage2 VMC for every `h` |
 | Stage3 `main_VMC.jl` | Stage1 as for Stage2, plus Stage2 VMC (`R0`) at the same `num_part, nr0_sq, h` |
 | Stage3 `main_DMC.jl` | Stage3 VMC for every `d` |
+| Stage3 `main_single_vortex.jl` | — (one layer, one vortex, set in `config_single.jl`; optimizes `R_match` if Stage1 has none at that `N`, `L`) |
 
 For example, Stage 2 at `num_part = 60, nr0_sq = 0.5` needs Stage 1 run at
 `num_part = 30` with `0.25` in `nr0_sq_vals`.
@@ -88,6 +89,9 @@ For example, Stage 2 at `num_part = 60, nr0_sq = 0.5` needs Stage 1 run at
   stage covers the same imaginary time `τ_total`. The final energy is
   extrapolated to Δτ → 0 (linear or quadratic in Δτ, matching the algorithm)
   and then to 1/N_walkers → 0. Errors are blocking errors.
+- **Vortex DMC (single layer).** The drift diverges as 1/r at the core, so these
+  runs use linear DMC with a capped drift (`dmc(...; drift_cap=true)`). Off by default; not
+  available with quadratic DMC. Tests: `Stage3_Vortex_Excitations/tests/runtests.jl`.
 - **Tail corrections** for interactions beyond `L/2` are added at the
   analysis stage, not inside the samplers.
 

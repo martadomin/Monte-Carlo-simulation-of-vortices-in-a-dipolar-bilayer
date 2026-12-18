@@ -17,6 +17,25 @@ function diffusion_step(coords::NamedTuple, L::Float64, D::Float64, Δτ::Float6
 end
 
 """
+    limit_drift(drift, Δτ; a=1.0) -> NamedTuple
+
+Umrigar-Nightingale-Runge (J. Chem. Phys. 99, 2865 (1993)) cap on each
+particle's drift velocity v = ∇lnΨ:
+
+    v̄ = v (-1 + √(1 + 2a v²Δτ)) / (a v²Δτ)
+
+written as 2v/(1 + √(1 + 2a v²Δτ)), which is safe at v = 0. v̄ → v for
+Δτ → 0, and the displacement v̄Δτ stays ≤ √(2Δτ/a) where v diverges
+(1/r at a vortex core).
+"""
+function limit_drift(drift::NamedTuple, Δτ::Float64; a::Float64=1.0)
+    return map(drift) do d
+        s = @. 2 / (1 + sqrt(1 + 2a * (d.x^2 + d.y^2) * Δτ))
+        (x = s .* d.x, y = s .* d.y)
+    end
+end
+
+"""
     weight_update(E_loc_old, E_loc_new, E_ref, Δτ) -> Float64
 
 Importance-sampling weight multiplier for one DMC step, using the
