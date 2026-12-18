@@ -8,3 +8,4 @@
 *.err
 *.out
 *.slurm
+/data
